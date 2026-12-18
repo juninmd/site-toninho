@@ -11,6 +11,10 @@
 * {
   box-sizing: border-box;
 }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+}
 body {
   margin: 0;
   font-family: "Inter", sans-serif;
@@ -59,9 +63,6 @@ a {
   font-weight: 600;
   padding: 8px 16px;
   font-size: 0.86rem;
-  position: sticky;
-  top: 0;
-  z-index: 1001;
 }
 
 .topbar-cta {
@@ -83,7 +84,7 @@ a {
 
 .navbar {
   position: sticky;
-  top: 34px;
+  top: 0;
   z-index: 1000;
   display: flex;
   justify-content: space-between;
@@ -212,6 +213,7 @@ a {
   animation: pulse-primary 2s infinite;
 }
 .btn-ghost {
+  background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.65);
   color: #fff;
 }
@@ -289,7 +291,8 @@ a {
   display: block;
   transition: transform 0.4s ease;
 }
-.portfolio-card:hover img {
+.portfolio-card:hover img,
+.portfolio-card:focus-visible img {
   transform: scale(1.05);
 }
 .portfolio-card div {
@@ -302,7 +305,8 @@ a {
   transform: translateY(100%);
   transition: transform 0.3s ease;
 }
-.portfolio-card:hover div {
+.portfolio-card:hover div,
+.portfolio-card:focus-visible div {
   transform: translateY(0);
 }
 .portfolio-hint {
@@ -335,6 +339,13 @@ a {
   font-weight: 700;
   margin: 8px 0;
 }
+@media (hover: none) {
+  .portfolio-card div {
+    position: static;
+    transform: none;
+  }
+}
+
 .featured {
   border: 3px solid var(--gold);
   transform: scale(1.05) translateY(-8px);
@@ -710,6 +721,10 @@ details.faq-item summary ~ * {
 }
 
 @media (max-width: 640px) {
+  html {
+    scroll-padding-top: 120px;
+  }
+
   .navbar {
     flex-direction: column;
     gap: 10px;
@@ -767,11 +782,13 @@ details.faq-item summary ~ * {
   z-index: 2;
   pointer-events: none;
 }
-.portfolio-card:hover::after {
+.portfolio-card:hover::after,
+.portfolio-card:focus-visible::after {
   opacity: 1;
   transform: translate(-50%, -50%) scale(1);
 }
-.portfolio-card:hover img {
+.portfolio-card:hover img,
+.portfolio-card:focus-visible img {
   transform: scale(1.1);
   filter: brightness(0.4);
 }
@@ -801,10 +818,8 @@ details.faq-item summary ~ * {
 #interim-cta {
   background:
     linear-gradient(rgba(15, 15, 19, 0.9), rgba(15, 15, 19, 0.9)),
-    url("https://images.unsplash.com/photo-1511285560982-1351cdeb9821?auto=format&fit=crop&w=1600&q=80");
-  background-size: cover;
-  background-attachment: fixed;
-  background-position: center;
+    url("https://images.unsplash.com/photo-1511285560982-1351cdeb9821?auto=format&fit=crop&w=1600&q=80")
+      center / cover no-repeat;
   position: relative;
 }
 #interim-cta h2 {
@@ -903,6 +918,10 @@ details.faq-item summary ~ * {
 }
 
 @media (max-width: 768px) {
+  body {
+    padding-bottom: 96px;
+  }
+
   .mobile-cta-bar {
     display: block;
     position: fixed;
