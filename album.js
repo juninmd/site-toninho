@@ -118,7 +118,7 @@
     for (let k = 0; k <= leaves.length; k++) {
       const dot = el("button");
       dot.type = "button";
-      dot.ariaLabel = `Ir para a página ${k + 1}`;
+      dot.setAttribute("aria-label", `Ir para a página ${k + 1}`);
       dot.addEventListener("click", () => go(k));
       dots.append(dot);
     }

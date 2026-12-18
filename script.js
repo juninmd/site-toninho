@@ -56,9 +56,10 @@ document.addEventListener("DOMContentLoaded", () => {
   lightbox.setAttribute("aria-label", "Foto do portfólio");
 
   const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
   closeBtn.classList.add("close-lightbox");
   closeBtn.innerHTML = "&times;";
-  closeBtn.ariaLabel = "Fechar Galeria";
+  closeBtn.setAttribute("aria-label", "Fechar Galeria");
   lightbox.appendChild(closeBtn);
 
   const ctaBtn = document.createElement("a");
@@ -219,8 +220,11 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
+      // O form usa novalidate para permitir avançar com Enter entre etapas,
+      // então a última etapa precisa validar aqui antes de enviar.
+      if (!validateStep(currentStep)) return;
+
       const submitBtn = form.querySelector('button[type="submit"]');
-      const originalText = submitBtn.innerText;
       submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
       submitBtn.disabled = true;
 
@@ -354,32 +358,34 @@ document.addEventListener("DOMContentLoaded", () => {
   // --- Countdown Timer Logic ---
   const timerElement = document.getElementById("countdown-timer");
   if (timerElement) {
-    // Set timer for 30 minutes from now
-    let timeRemaining = 30 * 60;
+    const DEADLINE_KEY = "toninho_countdown_deadline";
+    const storedDeadline = Number(sessionStorage.getItem(DEADLINE_KEY));
+    const deadline =
+      Number.isFinite(storedDeadline) && storedDeadline > 0
+        ? storedDeadline
+        : Date.now() + 30 * 60 * 1000;
+    sessionStorage.setItem(DEADLINE_KEY, String(deadline));
 
-    // Attempt to retrieve from sessionStorage
-    const storedTime = sessionStorage.getItem("toninho_countdown");
-    if (storedTime && !isNaN(storedTime) && storedTime > 0) {
-      timeRemaining = parseInt(storedTime, 10);
-    }
+    const remainingSeconds = () =>
+      Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
 
+    let timerInterval = null;
     const updateTimer = () => {
-      const minutes = Math.floor(timeRemaining / 60);
-      let seconds = timeRemaining % 60;
-      seconds = seconds < 10 ? "0" + seconds : seconds;
-      timerElement.textContent = `${minutes}:${seconds}`;
-
-      if (timeRemaining > 0) {
-        timeRemaining--;
-        sessionStorage.setItem("toninho_countdown", timeRemaining);
-      } else {
-        clearInterval(timerInterval);
+      const remaining = remainingSeconds();
+      if (remaining === 0) {
         timerElement.textContent = "Expirado";
+        if (timerInterval !== null) clearInterval(timerInterval);
+        return;
       }
+      const minutes = Math.floor(remaining / 60);
+      const seconds = String(remaining % 60).padStart(2, "0");
+      timerElement.textContent = `${minutes}:${seconds}`;
     };
 
-    updateTimer(); // Initial call
-    const timerInterval = setInterval(updateTimer, 1000);
+    updateTimer();
+    if (remainingSeconds() > 0) {
+      timerInterval = setInterval(updateTimer, 1000);
+    }
   }
 
 });
