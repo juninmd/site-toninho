@@ -171,6 +171,7 @@
 .album-dots button[aria-current="true"] { background: var(--gold); transform: scale(1.3); }
 
 .album-toggle { display: block; margin: 0 auto 28px; }
+.album-toggle[hidden] { display: none; }
 
 @keyframes album-foil { to { background-position: -250% 0; } }
 
