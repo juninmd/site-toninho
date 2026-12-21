@@ -71,6 +71,7 @@ Para alterar informações essenciais do site:
 | `.github/workflows/pages.yml` | Em push em `master` ou `workflow_dispatch`: publica o conteúdo do repositório no GitHub Pages (`upload-pages-artifact` + `deploy-pages`) |
 | `.github/workflows/sast.yml` | SAST reusable (`juninmd/base-actions`) em push |
 | `.github/workflows/security.yml` | Security scan reusable (`juninmd/base-actions`) em push |
+| `.github/workflows/comments-scan.yml` | Scan reusable de segredos em issues, PRs, reviews e comentários (`juninmd/base-actions`) |
 | `.github/workflows/release-drafter.yml` + `.github/release-drafter.yml` | Atualização automática do rascunho de release |
 | `docs/evidence/` | Capturas de evidência visual de validações |
 | `LICENSE` | Licença MIT |
