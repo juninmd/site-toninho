@@ -25,7 +25,7 @@ Seções da página (`index.html`): hero (vídeo e imagem), sobre, portfólio in
 - **Linguagens**: HTML5, CSS3, JavaScript (ES6+), sem framework e sem bundler.
 - **Estilização**: CSS puro (`custom.css`, `hero-cinema.css`, `album.css`).
 - **Build**: `npm run build` copia os arquivos públicos da raiz para `dist/` (script `build` do `package.json`).
-- **Testes**: `npm test` executa `html-validate index.html` e `node test-docs.js` (garante que todo `.js`, `.css` e `.html` da raiz está documentado neste README).
+- **Testes**: `npm test` executa `html-validate index.html`, `node test-offers.js` (sem urgência falsa) e `node test-docs.js` (garante que todo `.js`, `.css` e `.html` da raiz está documentado neste README).
 - **Deploy**: GitHub Pages (workflow `.github/workflows/pages.yml` publica o site) e fallback Jamstack via Netlify (`netlify.toml`, `_headers`, `_redirects`).
 
 ## ⚙️ Configuração
@@ -51,7 +51,7 @@ Para alterar informações essenciais do site:
 | `custom.css` | Estilos globais, layout, cards, FAQ e UI da landing page |
 | `hero-cinema.css` | Estilos da abertura "cinema" do hero (barras, grão, timecode) |
 | `album.css` | Estilos do álbum 3D e da galeria do portfólio |
-| `script.js` | Filtros do portfólio, lightbox, formulário multi-etapas, countdown e integração com WhatsApp |
+| `script.js` | Filtros do portfólio, lightbox, formulário multi-etapas e integração com WhatsApp |
 | `hero-cinema.js` | Animações decorativas do hero (palavras, grão, timecode), desligadas com `prefers-reduced-motion` |
 | `album.js` | Monta o álbum 3D a partir dos cards do portfólio e controla a alternância com a galeria |
 | `captions.vtt` | Legendas para o vídeo do hero |
@@ -66,6 +66,7 @@ Para alterar informações essenciais do site:
 | `package.json` | Scripts `build` e `test` e dependência `html-validate` |
 | `package-lock.json` | Lockfile exato das dependências npm |
 | `test-docs.js` | Teste que exige a documentação de todo `.js`, `.css` e `.html` da raiz neste README |
+| `test-offers.js` | Teste que reprova contagem regressiva falsa, "restam poucas vagas" e ofertas de anos passados |
 | `AGENTS.md` | Instruções do projeto para agentes e convenções de código |
 | `.github/workflows/validate.yml` | Validação em PRs e pushes (workflow reusable `juninmd/base-actions`) |
 | `.github/workflows/pages.yml` | Em push em `master` ou `workflow_dispatch`: publica o conteúdo do repositório no GitHub Pages (`upload-pages-artifact` + `deploy-pages`) |
@@ -92,7 +93,7 @@ cd site-toninho
 
 ```bash
 npm ci          # instala versões exatas do package-lock.json
-npm test        # html-validate index.html + test-docs.js
+npm test        # html-validate index.html + test-docs.js + test-offers.js
 npm run build   # gera dist/ com os arquivos públicos
 ```
 
@@ -110,7 +111,7 @@ Abra [http://localhost:8080](http://localhost:8080) no navegador.
 
 ```bash
 npm run build    # copia os arquivos públicos para dist/
-npm test         # html-validate index.html && node test-docs.js
+npm test         # html-validate, test-docs.js e test-offers.js
 ```
 
 - `npm test` falha se `index.html` tiver erro de HTML ou se algum `.js`, `.css` ou `.html` da raiz não for citado neste README.

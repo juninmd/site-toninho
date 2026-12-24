@@ -354,38 +354,4 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
-
-  // --- Countdown Timer Logic ---
-  const timerElement = document.getElementById("countdown-timer");
-  if (timerElement) {
-    const DEADLINE_KEY = "toninho_countdown_deadline";
-    const storedDeadline = Number(sessionStorage.getItem(DEADLINE_KEY));
-    const deadline =
-      Number.isFinite(storedDeadline) && storedDeadline > 0
-        ? storedDeadline
-        : Date.now() + 30 * 60 * 1000;
-    sessionStorage.setItem(DEADLINE_KEY, String(deadline));
-
-    const remainingSeconds = () =>
-      Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
-
-    let timerInterval = null;
-    const updateTimer = () => {
-      const remaining = remainingSeconds();
-      if (remaining === 0) {
-        timerElement.textContent = "Expirado";
-        if (timerInterval !== null) clearInterval(timerInterval);
-        return;
-      }
-      const minutes = Math.floor(remaining / 60);
-      const seconds = String(remaining % 60).padStart(2, "0");
-      timerElement.textContent = `${minutes}:${seconds}`;
-    };
-
-    updateTimer();
-    if (remainingSeconds() > 0) {
-      timerInterval = setInterval(updateTimer, 1000);
-    }
-  }
-
 });

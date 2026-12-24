@@ -13,6 +13,7 @@ Dockerfile
 .gitignore
 *.png
 test-docs.js
+test-offers.js
 .htmlvalidate.json
 .prettierignore
 netlify.toml

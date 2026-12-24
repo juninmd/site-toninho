@@ -755,15 +755,9 @@ details.faq-item summary ~ * {
 
 /* --- New Optimizations --- */
 
-.countdown-timer {
-  font-weight: 700;
-  color: #ff3b30;
-  background: rgba(255, 255, 255, 0.9);
-  padding: 2px 6px;
-  border-radius: 4px;
-  margin-left: 4px;
-  font-family: monospace;
-  font-size: 0.95rem;
+/* O cartão em destaque é maior que os outros: sem este espaço ele encosta no título */
+#servicos .services-grid {
+  margin-top: 36px;
 }
 
 /* Portfolio Hover Effect */
