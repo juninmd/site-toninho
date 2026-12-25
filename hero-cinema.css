@@ -113,3 +113,14 @@
 @media (max-width: 700px) {
   .hero.cine-play .cine-grain { display: none; }
 }
+
+/* Sem o vídeo (mesma regra do atributo media em index.html), o fundo repete as cores dele */
+@media (max-width: 767.98px), (prefers-reduced-motion: reduce) {
+  .hero-video { display: none; }
+  .hero {
+    background:
+      radial-gradient(90% 60% at 10% 90%, #5a4632, transparent 70%),
+      radial-gradient(110% 80% at 85% 25%, #1d3a57, transparent 75%),
+      #0b141d;
+  }
+}
