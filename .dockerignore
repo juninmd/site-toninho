@@ -2,6 +2,7 @@
 .github
 .jules
 node_modules
+tests
 dist
 *.log
 *.py

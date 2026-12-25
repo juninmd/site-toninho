@@ -480,6 +480,20 @@ a {
 .btn-prev {
   width: 100%;
 }
+.form-submitted h3 {
+  margin-top: 0;
+  outline: none;
+}
+.form-submitted-back {
+  margin-top: 4px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
 .contact-form label {
   display: block;
   font-weight: 600;
