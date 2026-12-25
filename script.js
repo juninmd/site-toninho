@@ -1,3 +1,20 @@
+// Hoje no relógio de quem visita; toISOString usaria UTC e pularia um dia à noite no Brasil.
+function todayISO(now = new Date()) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+// Celular com 9 dígitos ou fixo com 8. Número colado com +55 perde só o código do país.
+function formatPhone(text) {
+  let digits = text.replace(/\D/g, "");
+  if (digits.length > 11 && digits.startsWith("55")) digits = digits.slice(2);
+  digits = digits.slice(0, 11);
+  if (digits.length <= 2) return digits;
+  const split = digits.length === 11 ? 7 : 6;
+  const tail = digits.length > 6 ? `-${digits.slice(split)}` : "";
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, split)}${tail}`;
+}
+
 // --- Configurações do Site ---
 const CONFIG = {
   // Número de WhatsApp principal para receber os contatos.
@@ -157,14 +174,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const inputs = currentStepEl.querySelectorAll(
         "input[required], select[required], textarea[required]",
       );
-      let isValid = true;
-      inputs.forEach((input) => {
-        if (!input.checkValidity()) {
-          input.reportValidity();
-          isValid = false;
-        }
-      });
-      return isValid;
+      // Só o primeiro: avisar todos de uma vez leva o foco e o balão para o último campo
+      const firstInvalid = [...inputs].find((input) => !input.checkValidity());
+      firstInvalid?.reportValidity();
+      return !firstInvalid;
     }
 
     nextBtns.forEach((btn) => {
@@ -185,28 +198,14 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 
+    const dateInput = form.querySelector('input[name="data"]');
+    if (dateInput) dateInput.min = todayISO();
+
     // WhatsApp Input Formatting Mask
     const whatsappInput = form.querySelector('input[name="whatsapp"]');
     if (whatsappInput) {
       whatsappInput.addEventListener("input", (e) => {
-        let val = e.target.value.replace(/\D/g, "");
-        if (val.length > 11) {
-          val = val.slice(0, 11);
-        }
-
-        let formatted = val;
-        if (val.length > 2) {
-          formatted = `(${val.slice(0, 2)}) `;
-          if (val.length === 11) {
-            formatted += `${val.slice(2, 7)}-${val.slice(7)}`;
-          } else if (val.length > 6) {
-            formatted += `${val.slice(2, 6)}-${val.slice(6)}`;
-          } else {
-            formatted += val.slice(2);
-          }
-        }
-
-        e.target.value = formatted;
+        e.target.value = formatPhone(e.target.value);
       });
     }
 
