@@ -35,6 +35,7 @@ Run `npm install` first, since `html-validate` is a dev dependency.
 - Add a new root `.js`, `.css`, or `.html` file? Also name it in `README.md`, or `npm test` fails.
 - Keep to what is asked: no speculative features or abstractions.
 - Validate HTML before finishing: `npm test` must pass.
+- Automated tests live in `tests/*.test.js` (`node:test`, no extra dependency) and run right after `npm test` through `posttest`.
 
 ## Gotchas
 
