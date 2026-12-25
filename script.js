@@ -48,6 +48,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // Com uma janela aberta, o resto da página sai do Tab e do leitor de tela
+  const setModal = (dialog, open) => {
+    for (const el of document.body.children) {
+      if (el !== dialog && !["SCRIPT", "STYLE"].includes(el.tagName)) el.inert = open;
+    }
+  };
+
   // --- Lightbox Implementation ---
   const lightbox = document.createElement("div");
   lightbox.id = "lightbox";
@@ -78,6 +85,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let opener = null;
   const closeLightbox = () => {
     lightbox.classList.remove("active");
+    setModal(lightbox, false);
     // Back to the card that opened it, so keyboard users keep their place
     opener?.focus();
     opener = null;
@@ -117,6 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
         );
         ctaBtn.href = `https://wa.me/${CONFIG.whatsappNumber}?text=${msg}`;
         opener = card;
+        setModal(lightbox, true);
         closeBtn.focus();
       }
     });
@@ -323,6 +332,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // --- Exit Intent Popup Logic ---
   let exitPopupShown = false;
+  let focusBefore = null;
   const exitPopup = document.getElementById("exit-popup");
   const closeExitPopupBtn = document.getElementById("close-exit-popup");
   const exitPopupFormLink = document.getElementById("exit-popup-form-link");
@@ -330,16 +340,25 @@ document.addEventListener("DOMContentLoaded", () => {
   if (exitPopup && closeExitPopupBtn) {
     // Show popup when mouse leaves the viewport at the top
     document.addEventListener("mouseleave", (e) => {
-      if (e.clientY <= 0 && !exitPopupShown) {
+      if (e.clientY <= 0 && !exitPopupShown && !lightbox.classList.contains("active")) {
+        focusBefore = document.activeElement;
         exitPopup.classList.add("show");
         exitPopupShown = true;
+        setModal(exitPopup, true);
+        closeExitPopupBtn.focus();
       }
     });
 
     // Close popup logic
     const closePopup = () => {
+      if (!exitPopup.classList.contains("show")) return;
       exitPopup.classList.remove("show");
+      setModal(exitPopup, false);
+      focusBefore?.focus({ preventScroll: true });
     };
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closePopup();
+    });
 
     closeExitPopupBtn.addEventListener("click", closePopup);
 
