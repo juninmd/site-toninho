@@ -1015,6 +1015,8 @@ details.faq-item summary ~ * {
 .exit-popup.show {
   opacity: 1;
   visibility: visible;
+  /* visível já no primeiro instante: um elemento escondido não recebe foco */
+  transition-property: opacity;
 }
 
 .exit-popup-content {
