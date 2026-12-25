@@ -258,7 +258,12 @@
           class="hero-video"
           poster="fotoAntonio.jpg"
         >
-          <source src="video.mp4" type="video/mp4" />
+          <!-- O vídeo pesa 2 MB: celular e "reduzir movimento" ficam com o fundo de hero-cinema.css -->
+          <source
+            src="video.mp4"
+            type="video/mp4"
+            media="(min-width: 768px) and (prefers-reduced-motion: no-preference)"
+          />
           <track
             kind="captions"
             src="captions.vtt"
