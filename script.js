@@ -22,6 +22,39 @@ const CONFIG = {
   whatsappNumber: "5516999999999",
 };
 
+// Texto que a pessoa envia no WhatsApp: é por ele que o pedido chega de fato ao Toninho.
+function buildLeadMessage(lead) {
+  const get = (field) => String(lead.get(field) || "").trim();
+  const lines = [
+    `Olá, sou *${get("nome")}*. Gostaria de uma proposta VIP para *${get("evento")}*.`,
+    "",
+    `📅 Data: *${get("data") || "Data a definir"}*`,
+    `📍 Local: *${get("local") || "Local a definir"}*`,
+  ];
+  if (get("orcamento")) lines.push(`💰 Investimento: *${get("orcamento")}*`);
+  if (get("pacote")) lines.push(`📦 Coleção de interesse: *${get("pacote")}*`);
+  if (get("sonho")) lines.push("", `✨ *Meu Sonho:* ${get("sonho")}`);
+  if (get("origem")) lines.push("", `📢 *Conheceu por:* ${get("origem")}`);
+  if (get("mensagem")) lines.push("", `💬 *Obs:* ${get("mensagem")}`);
+  return lines.join("\n");
+}
+
+// O formulário do Netlify só existe quando o site está hospedado lá. No GitHub Pages e no Nginx
+// este envio é recusado, então o resultado precisa ser conferido, nunca presumido.
+async function sendToNetlify(body, fetchImpl = fetch) {
+  try {
+    const response = await fetchImpl("/", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body,
+      signal: AbortSignal.timeout(8000),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
 window.selectPackage = function (pacoteName) {
   const select = document.getElementById("pacote-select");
   if (select) {
@@ -36,6 +69,29 @@ window.selectPackage = function (pacoteName) {
     }
   }
 };
+
+// Troca o formulário pelo próximo passo sem apagar o que foi digitado; devolve quem atualiza o aviso.
+function showSubmitted(form, whatsappUrl) {
+  const panel = document.createElement("div");
+  panel.className = "contact-form form-submitted";
+  panel.innerHTML = `
+    <h3 tabindex="-1">Falta um passo</h3>
+    <p>Seu pedido está pronto no WhatsApp. Toque em <strong>enviar</strong> na conversa para ele chegar ao Toninho.</p>
+    <a class="btn btn-primary btn-block" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp"></i> Abrir o WhatsApp</a>
+    <p class="form-submitted-status" role="status"></p>
+    <button type="button" class="form-submitted-back">Corrigir meus dados</button>`;
+  panel.querySelector("a").href = whatsappUrl;
+  panel.querySelector("button").addEventListener("click", () => {
+    panel.remove();
+    form.hidden = false;
+  });
+  form.hidden = true;
+  form.after(panel);
+  panel.querySelector("h3").focus();
+  return (text) => {
+    panel.querySelector('[role="status"]').textContent = text;
+  };
+}
 
 document.addEventListener("DOMContentLoaded", () => {
   // --- Portfolio Filtering ---
@@ -232,100 +288,38 @@ document.addEventListener("DOMContentLoaded", () => {
       // então a última etapa precisa validar aqui antes de enviar.
       if (!validateStep(currentStep)) return;
 
-      const submitBtn = form.querySelector('button[type="submit"]');
-      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
-      submitBtn.disabled = true;
-
       const formData = new FormData(form);
+      const orcamento = formData.get("orcamento");
+      const pacote = formData.get("pacote");
+      const whatsappUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(buildLeadMessage(formData))}`;
 
-      // Submit to Netlify first (hidden)
-      fetch("/", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams(formData).toString(),
-      })
-        .then(() => {
-          // Construct WhatsApp Message
-          const nome = formData.get("nome");
-          const data = formData.get("data") || "Data a definir";
-          const local = formData.get("local") || "Local a definir";
-          const tipo = formData.get("evento");
-          const orcamento = formData.get("orcamento");
-          const pacote = formData.get("pacote");
-          const sonho = formData.get("sonho");
-          const origem = formData.get("origem");
-          const msgUser = formData.get("mensagem");
+      // Aberto dentro do clique: depois de esperar a rede, o navegador bloqueia a janela
+      window.open(whatsappUrl, "_blank");
+      const setStatus = showSubmitted(form, whatsappUrl);
 
-          let message = `Olá, sou *${nome}*. Gostaria de uma proposta VIP para *${tipo}*.\n\n📅 Data: *${data}*\n📍 Local: *${local}*`;
+      // Conversion Tracking Placeholders
+      const orcamentoValue = orcamento
+        ? parseFloat(orcamento.split("-")[0].replace(/\D/g, "")) || 0
+        : 0;
 
-          if (orcamento) {
-            message += `\n💰 Investimento: *${orcamento}*`;
-          }
-
-          if (pacote && pacote !== "Ainda não decidi") {
-            message += `\n📦 Coleção de interesse: *${pacote}*`;
-          }
-
-          if (sonho) {
-            message += `\n\n✨ *Meu Sonho:* ${sonho}`;
-          }
-
-          if (origem && origem !== "Selecione") {
-            message += `\n\n📢 *Conheceu por:* ${origem}`;
-          }
-
-          if (msgUser) {
-            message += `\n\n💬 *Obs:* ${msgUser}`;
-          }
-
-          const whatsappUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
-
-          // Conversion Tracking Placeholders
-          const orcamentoValue = orcamento
-            ? parseFloat(orcamento.split("-")[0].replace(/\D/g, "")) || 0
-            : 0;
-
-          if (typeof gtag === "function") {
-            gtag("event", "generate_lead", {
-              event_category: "engagement",
-              event_label: pacote || "Contato Geral",
-              value: orcamentoValue,
-            });
-          }
-          if (typeof fbq === "function") {
-            fbq("track", "Lead", {
-              content_name: pacote || "Contato Geral",
-              value: orcamentoValue,
-              currency: "BRL",
-            });
-          }
-
-          // Open WhatsApp
-          window.open(whatsappUrl, "_blank");
-
-          // Update UI
-          form.innerHTML = `
-          <div class="success-message" style="text-align: center; padding: 20px;">
-            <h3 style="color: var(--gold-strong);">Solicitação Recebida!</h3>
-            <p>Se o WhatsApp não abriu automaticamente, <a href="${whatsappUrl}" target="_blank" style="text-decoration: underline;">clique aqui</a>.</p>
-          </div>
-        `;
-        })
-        .catch((error) => {
-          console.error("Submission error (Netlify):", error);
-          // Fallback: Construct message and open WhatsApp anyway
-          const nome = formData.get("nome");
-          const whatsappUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=Ol%C3%A1%2C%20sou%20${encodeURIComponent(nome)}.%20Tive%20um%20problema%20no%20envio%20do%20form%2C%20mas%20gostaria%20de%20um%20or%C3%A7amento.`;
-          window.open(whatsappUrl, "_blank");
-
-          form.innerHTML = `
-          <div class="success-message" style="text-align: center; padding: 20px;">
-            <h3 style="color: var(--gold-strong);">Redirecionando...</h3>
-            <p>Houve um erro no nosso servidor, mas estamos te levando para o WhatsApp!</p>
-            <p><a href="${whatsappUrl}" target="_blank" style="text-decoration: underline;">Clique aqui se não abrir.</a></p>
-          </div>
-        `;
+      if (typeof gtag === "function") {
+        gtag("event", "generate_lead", {
+          event_category: "engagement",
+          event_label: pacote || "Contato Geral",
+          value: orcamentoValue,
         });
+      }
+      if (typeof fbq === "function") {
+        fbq("track", "Lead", {
+          content_name: pacote || "Contato Geral",
+          value: orcamentoValue,
+          currency: "BRL",
+        });
+      }
+
+      sendToNetlify(new URLSearchParams(formData).toString()).then((received) => {
+        if (received) setStatus("Também recebemos seu pedido pelo site.");
+      });
     });
   }
 
