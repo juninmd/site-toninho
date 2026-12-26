@@ -12,7 +12,7 @@ site-toninho: a static personal site (HTML, CSS, vanilla JS), deployed to produc
 
 ```bash
 npm run build    # copy the public files to dist/
-npm test         # html-validate index.html && node test-docs.js
+npm test         # html-validate index.html, test-docs.js and test-offers.js
 ```
 
 Run `npm install` first, since `html-validate` is a dev dependency.
@@ -25,6 +25,7 @@ Run `npm install` first, since `html-validate` is a dev dependency.
 - `_headers` (security headers), `_redirects` (e.g. `/whatsapp`), `netlify.toml`: hosting config.
 - `sitemap.xml`, `robots.txt`: SEO. `SEO_KEYWORDS.md`: keyword reference.
 - `test-docs.js`: checks that every root `.js`, `.css`, and `.html` file is named in `README.md`.
+- `test-offers.js`: fails on fake urgency (countdown, "restam poucas vagas") and on offers dated in a past year.
 
 ## Conventions
 
