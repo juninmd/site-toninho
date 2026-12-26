@@ -389,6 +389,14 @@ a {
   object-fit: cover;
   margin-bottom: 15px;
 }
+.testimonial-initials {
+  display: grid;
+  place-items: center;
+  background: rgba(198, 161, 91, 0.14);
+  color: var(--gold);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
 .testimonial cite {
   display: block;
   margin-top: 12px;
@@ -849,16 +857,6 @@ details.faq-item summary ~ * {
   margin-bottom: 15px;
 }
 
-/* Google Verified Badge */
-.google-verified {
-  margin-top: 12px;
-  font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.8);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
 /* WhatsApp Notification Badge */
 @keyframes pulse-red {
   0% {
@@ -959,19 +957,6 @@ details.faq-item summary ~ * {
   .whatsapp-float {
     bottom: 80px; /* Raise WhatsApp button above the bar on mobile */
   }
-}
-
-/* Review Badge */
-.review-badge {
-  display: inline-block;
-  background: rgba(198, 161, 91, 0.1);
-  color: var(--gold);
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  margin-bottom: 12px;
-  border: 1px solid rgba(198, 161, 91, 0.3);
 }
 
 /* Section Como Funciona */
