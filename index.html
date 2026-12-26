@@ -996,6 +996,9 @@
                   type="tel"
                   name="whatsapp"
                   placeholder="(16) 99999-9999"
+                  inputmode="tel"
+                  pattern="\([1-9][1-9]\) (9[0-9]{4}|[2-5][0-9]{3})-[0-9]{4}"
+                  title="DDD e número, como (16) 99999-9999"
                   required
                   autocomplete="tel"
                   aria-label="Seu WhatsApp"
@@ -1069,14 +1072,14 @@
                   aria-label="Investimento Previsto"
                 >
                   <option value="">Selecione uma faixa</option>
-                  <option value="Até R$ 2.000 (Plano Essencial)">
-                    Até R$ 2.000 (Plano Essencial)
+                  <option value="Até R$ 2.500 (Plano Essencial)">
+                    Até R$ 2.500 (Plano Essencial)
                   </option>
-                  <option value="R$ 3.000 - R$ 5.000 (Plano Cinema)">
-                    R$ 3.000 - R$ 5.000 (Plano Cinema)
+                  <option value="R$ 2.500 - R$ 5.000 (Plano Cinema)">
+                    R$ 2.500 - R$ 5.000 (Plano Cinema)
                   </option>
-                  <option value="Acima de R$ 6.000 (Plano Obra-Prima)">
-                    Acima de R$ 6.000 (Plano Obra-Prima)
+                  <option value="Acima de R$ 5.000 (Plano Obra-Prima)">
+                    Acima de R$ 5.000 (Plano Obra-Prima)
                   </option>
                   <option value="Outro Valor">Outro Valor</option>
                 </select>
@@ -1099,6 +1102,7 @@
                 <textarea
                   name="sonho"
                   rows="2"
+                  maxlength="300"
                   placeholder="Ex: Fotos espontâneas, foco na emoção, documentário..."
                   aria-label="Qual o estilo de foto que você mais gosta?"
                 ></textarea>
@@ -1119,6 +1123,7 @@
                 <textarea
                   name="mensagem"
                   rows="2"
+                  maxlength="300"
                   placeholder="Ex: Teremos making of? Aceita pets na cerimônia?"
                   aria-label="Mensagem ou Dúvida"
                 ></textarea>
